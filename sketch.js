@@ -1,9 +1,11 @@
-  // Variablen (Behälter, in dem etwas gespeichert wird) für die Bilder
+// Variablen (Behälter, in dem etwas gespeichert wird) für die Bilder
   let wolkenBild, sonnenBild, bergeBild, huegelBild, wasserBild, wiesenBild, vordergrundBild, einzelBaumBild; 
 
   // Variablen für die Audioanalyse
   let audio; // empfängt das Audiosignal (ermöglicht die Messung der Lautstärke)
   let fft;   // analysiert die Frequenzen des Audiosignals
+
+  let audioQuelle; // Dropdown-Menü für den Audioeingang
 
   let wolken = [], baeume = [], hintergrundBaeume = [], regentropfen = []; // erstellt 4 Arrays (Listen) in denen Objekte gespeichert werden
 
@@ -147,6 +149,14 @@
     for (let i = 0; i < 30; i = i + 1) { // For-Schleife: Zähler beginnt bei 0, Schleife läuft solange i kleiner als 30 ist, nach jedem Durchlauf wird i um 1 erhöht
       regentropfen.push(new Regentropfen());} // erstellt neues Tropfennobjekt und fügt es dem Array regentropfen hinzu (push)
 
+    let quellenZeile = createDiv();
+    quellenZeile.parent("steuerung");
+    createSpan("Audioeingang: ").parent(quellenZeile);
+    audioQuelle = createSelect();
+    audioQuelle.parent(quellenZeile);
+    audioQuelle.option("Standard-Audioeingang", "standard");
+    erstelleKnopf(quellenZeile, "Audioeingänge laden", ladeAudioQuellen);
+
     let knoepfe = createDiv(); // Erstellt neue Variable knoefe und HTML-Element div (Container)
     knoepfe.class("knopfreihe"); // die Variable knoepfe wird der CSS-Klasse knopfreihe zugewiesen
     knoepfe.parent("steuerung"); // legt die Stelle fest, wo der Inhalt der Variable knoepfe eingefügt wird (HTML-Code: ID steuerung)
@@ -191,6 +201,30 @@
     return regler; // return gibt den erstellten Schieberegler als Ergebnis der Funktion zurück (z.B. an Variable wolkenRegler)
   }
 
+  async function ladeAudioQuellen() {
+    try {
+      // Berechtigung anfordern, damit Gerätenamen sichtbar werden
+      let stream = await navigator.mediaDevices.getUserMedia({audio: true});
+      stream.getTracks().forEach(track => track.stop());
+      let geraete = await navigator.mediaDevices.enumerateDevices();
+      let vorher = audioQuelle.value();
+      audioQuelle.elt.options.length = 0;
+      audioQuelle.option("Standard-Audioeingang", "standard");
+      let eingaenge = geraete.filter(geraet => geraet.kind === "audioinput");
+      eingaenge.forEach((geraet, i) => {
+        if (geraet.deviceId !== "default") {
+          audioQuelle.option(geraet.label || "Audioeingang " + (i + 1), geraet.deviceId);
+        }
+      });
+      if (eingaenge.some(geraet => geraet.deviceId === vorher)) {
+        audioQuelle.selected(vorher);
+      }
+    } catch (fehler) {
+      statusText.html("Fehler: Audioeingänge konnten nicht geladen werden.");
+      console.error(fehler);
+    }
+  }
+
   async function starteAudio() { // Funtion starteAudio (async, damit await verwendet werden kann)
     stoppeAlles(); // ruft Funktion stoppeAlles() auf
     statusText.html("Status: Audio wird gestartet..."); // ändert den Inhalt des HTML-Elements statusText (zuvor erstelltes <p>-Element) zu dem neuen Text
@@ -202,6 +236,16 @@
       await userStartAudio(); // Audio-Kontext des Browsers wird aktiviert (userStartAudio), await wartet bis dieser Vorgang abgeschlossen ist
 
       if (audio !== neuesAudio) {return;} // Wenn Variable audio ungleich mit Variable neuesAudio ist -> Fuktion frühzeitig beenden (für den Fall, dass Benutzer während des Startvorgangs schon auf Stoppen oder Demo-Modus geklickt haben)
+
+      // Gewählten Audioeingang anhand seiner Geräte-ID auswählen
+      let quelle = audioQuelle.value();
+      if (quelle !== "standard") {
+        let geraete = await neuesAudio.getSources();
+        if (audio !== neuesAudio) {return;}
+        let index = geraete.findIndex(geraet => geraet.deviceId === quelle);
+        if (index === -1) {throw new Error("Audioeingang nicht verfügbar");}
+        neuesAudio.setSource(index);
+      }
 
       neuesAudio.start(() => { // .start startet den Audioeingang (fordert gegebenenfalls Zugriffsberechtigung) -> Callback-Funktion wenn Audio gestartet wurde
         if (audio !== neuesAudio) { // Wenn Variable audio ungleich mit Variable neuesAudio ist 
