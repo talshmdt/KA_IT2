@@ -4,8 +4,7 @@
   // Variablen für die Audioanalyse
   let audio; // empfängt das Audiosignal (ermöglicht die Messung der Lautstärke)
   let fft;   // analysiert die Frequenzen des Audiosignals
-
-  let audioQuelle; // Dropdown-Menü für den Audioeingang
+  let audioAuswahl; // Dropdown-Menü für die Audioeingangsquelle
 
   let wolken = [], baeume = [], hintergrundBaeume = [], regentropfen = []; // erstellt 4 Arrays (Listen) in denen Objekte gespeichert werden
 
@@ -16,7 +15,7 @@
   let demoZeit = 0; // Zähler für die Durchläufe von draw() im Demo-Modus, beginnt bei 0
 
   function preload() { // wird automatisch vor setup() ausgeführt
-	// lädt die Bilder und speichert sie in den Variablen
+    // lädt die Bilder und speichert sie in den Variablen
     wolkenBild = loadImage("wolke.svg");
     sonnenBild = loadImage("sonne.svg");
     bergeBild = loadImage("1berge.svg");
@@ -27,7 +26,7 @@
     einzelBaumBild = loadImage("baum_einzeln.svg");
 
     baeume = [ // neue Objekte werden im Array gespeichert
-	  // neues Objekt "Baum"("Bilddatei"), für die Ebenen: Vordergrund (false) / Hintergrund (true), x-Position, y-Position, untere Frequenzgrenze (in Hz), obere Frequenzgrenze (in Hz), Bewegeungsgeschwindigkeit 
+      // neues Objekt "Baum"("Bilddatei"), für die Ebenen: Vordergrund (false) / Hintergrund (true), x-Position, y-Position, untere Frequenzgrenze (in Hz), obere Frequenzgrenze (in Hz), Bewegeungsgeschwindigkeit 
       new Baum("baum_hinten_1.svg", true, 39, 235, 60, 180, 0.35),
       new Baum("baum_hinten_2.svg", true, 735, 220, 180, 350, 0.29),
       new Baum("baum_vorne_1.svg", false, 639, 330, 350, 700, 0.23),
@@ -36,7 +35,7 @@
       new Baum("baum_vorne_4.svg", false, 125, 495, 2600, 5000, 0.08)];
 
     hintergrundBaeume = [ // neue Objekte werden im Array gespeichert 
-	  // neues Objekt "Baum" (Variable, in der die Bilddatei gespeichert ist), für die Ebenen: Hintergrund (true), x-Position, y-Position, untere Frequenzgrenze (in Hz), obere Frequenzgrenze (in Hz), Bewegeungsgeschwindigkeit, true = einzeln (einzelner Baum)
+      // neues Objekt "Baum" (Variable, in der die Bilddatei gespeichert ist), für die Ebenen: Hintergrund (true), x-Position, y-Position, untere Frequenzgrenze (in Hz), obere Frequenzgrenze (in Hz), Bewegeungsgeschwindigkeit, true = einzeln (einzelner Baum)
       new Baum(einzelBaumBild, true, 80, 255, 60, 150, 0.35, true),
       new Baum(einzelBaumBild, true, 165, 253, 150, 300, 0.31, true),
       new Baum(einzelBaumBild, true, 250, 253, 300, 500, 0.27, true),
@@ -70,18 +69,18 @@
     // Legt EIngeschaften fest, automatisch ausgeführt wenn man neuen Baum (mit new Baum) erstellt 
     constructor(bild, hinten, x, y, tief, hoch, tempo, einzeln = false) { // (Bilddatei, hinten = true (hintere Ebene) x, y, untere Frequenzgrenze (in Hz)), obere Frequenzgrenze (in Hz), Bewegungsgeschwindigkeit, einzeln = false (keine einzelnen Bäume)
     if (einzeln) { // Wenn einzeln = true (Einzelbaum)...
-		this.bild = bild;} // ...wird das bereits geladene Bild in der Eigenschaft .bild gespeichert
+        this.bild = bild;} // ...wird das bereits geladene Bild in der Eigenschaft .bild gespeichert
     else { // Sonst (einzeln = false, also Baumgruppe)...
-		this.bild = loadImage(bild);} // ...lädt die Bilddatei und speichert sie in der Eigenschaft.bild
+        this.bild = loadImage(bild);} // ...lädt die Bilddatei und speichert sie in der Eigenschaft.bild
 
-	this.hinten = hinten; // Speichert die Ebene (true = hinten, false = vorne)
-	this.x = x; // Speichert die x-Position
-	this.y = y; // Speichert die y-Position
-	this.tief = tief; // Speichert die untere Frequenzgrenze (Hz)
-	this.hoch = hoch; // Speichert die obere Frequenzgrenze (Hz)
-	this.tempo = tempo; // Speichert die Geschwindigkeit von der Schwingung
-	this.einzeln = einzeln; // Speichert, ob es ein Einzelbaum (true) oder eine Baumgruppe (false) ist
-	this.winkel = 0;} // Legt den Anfangswinkel auf 0 fest (Baum ist nicht gedreht)
+    this.hinten = hinten; // Speichert die Ebene (true = hinten, false = vorne)
+    this.x = x; // Speichert die x-Position
+    this.y = y; // Speichert die y-Position
+    this.tief = tief; // Speichert die untere Frequenzgrenze (Hz)
+    this.hoch = hoch; // Speichert die obere Frequenzgrenze (Hz)
+    this.tempo = tempo; // Speichert die Geschwindigkeit von der Schwingung
+    this.einzeln = einzeln; // Speichert, ob es ein Einzelbaum (true) oder eine Baumgruppe (false) ist
+    this.winkel = 0;} // Legt den Anfangswinkel auf 0 fest (Baum ist nicht gedreht)
 
     bewegen(nummer) { // Methode, die den Baum bewegt, Parameter nummer bekommt beim Aufruf die Nummer/Index des Baumes
       let energie = baumEnergie(this, nummer); // erstellt Variable, übergibt aktuelles Baumobjekt + Nummer an Funktion baumEnergie -> Rückgabewert der Funktion in energie gespeichert
@@ -134,34 +133,35 @@
       else {
         noFill(); // Sonst: keine Füllfarbe
         stroke(255, 255, 255, 255 - this.kreis * 6); // Farbe (R,G,B)= weiß, Deckkraft 255 (voll sichtbar) - Kreisgröße * 6 (Kreisgröße 40 = Deckkraft 15 (fast unsichtbar) -> je größer der Kreis wird desto transparenter wird er)
-        ellipse(this.x, this.zielY, this.kreis, this.kreis / 3);} // zeichnet eine Ellipse (x-Position, y-Zielposition, Kreisgröße frü Breite, Höhe der Ellipse: Kreisgröße/3 -> flach)
+        ellipse(this.x, this.zielY, this.kreis, this.kreis / 3);} // zeichnet eine Ellipse (x-Position, y-Zielposition, Kreisgröße frü Breite, Kreisgröße/3 -> flach)
 
       pop();} // Stellt die ursprünglichen Zeicheneinstellungen wieder her () (von push()) -> damit es nur für den aktuellen Tropfen gilt
   }
   // Funktion setup wird nur einmal am Anfang asugeführt (bereitet Programm beim Start vor)
   function setup() { // Funktion erstellt Zeichenfläche (bereitet 100 Wolken und 30 Regentropfen vor)
     createCanvas(750, 500).parent("zeichenflaeche"); // erstellt Zeichenfläche 750x500px, .parent("") legt die Stelle fest, wo diese eingefügt wird (HTML-Code: ID zeichenflaeche)
-	  
-	// Beide For-Schleifen erstellt nur die Objekte (Wolken und Regentropfen). Wie viele davon tatsächlich angezeigt werden, bestimmt später der Wolken-Schieberegler in draw()
+
+    // Beide For-Schleifen erstellt nur die Objekte (Wolken und Regentropfen). Wie viele davon tatsächlich angezeigt werden, bestimmt später der Wolken-Schieberegler in draw()
     for (let i = 0; i < 100; i = i + 1) { // For-Schleife: Zähler beginnt bei 0, Schleife läuft solange i kleiner als 100 ist, nach jedem Durchlauf wird i um 1 erhöht
       wolken.push(new Wolke(random(-100, 800), random(-50, 100)));} // erstellt neues Wolkenobjekt und fügt es dem Array wolken hinzu (push), mit zufälliger x-Position zwischen -100 und 800 (damit Wolken aus dem Bild kommen und ziehen können), zufälliger y-Position zwischen -50 und 100 (-50 damit Wolken oben halb zu sehen sein können)
 
     for (let i = 0; i < 30; i = i + 1) { // For-Schleife: Zähler beginnt bei 0, Schleife läuft solange i kleiner als 30 ist, nach jedem Durchlauf wird i um 1 erhöht
       regentropfen.push(new Regentropfen());} // erstellt neues Tropfennobjekt und fügt es dem Array regentropfen hinzu (push)
 
-    let quellenZeile = createDiv();
-    quellenZeile.parent("steuerung");
-    createSpan("Audioeingang: ").parent(quellenZeile);
-    audioQuelle = createSelect();
-    audioQuelle.parent(quellenZeile);
-    audioQuelle.option("Standard-Audioeingang", "standard");
-    erstelleKnopf(quellenZeile, "Audioeingänge laden", ladeAudioQuellen);
-
     let knoepfe = createDiv(); // Erstellt neue Variable knoefe und HTML-Element div (Container)
     knoepfe.class("knopfreihe"); // die Variable knoepfe wird der CSS-Klasse knopfreihe zugewiesen
     knoepfe.parent("steuerung"); // legt die Stelle fest, wo der Inhalt der Variable knoepfe eingefügt wird (HTML-Code: ID steuerung)
 
-    erstelleKnopf(knoepfe, "Audio starten", starteAudio); // erstellt Button, zugewiesene Variable, Text, auszuführende Funktion
+    audioAuswahl = createSelect(); // erstellt Dropdown-Menü
+    audioAuswahl.parent(knoepfe);
+    audioAuswahl.option("Audioeingang auswählen", "");
+    audioAuswahl.option("Standard-Audioeingang", "standard");
+    audioAuswahl.changed(function() {
+      let quelle = audioAuswahl.value();
+      if (quelle === "") {stoppeAlles();}
+      else {starteAudio(quelle);}
+    });
+    aktualisiereAudioQuellen();
     erstelleKnopf(knoepfe, "Audio / Demo stoppen", stoppeAlles); // erstellt Button, zugewiesene Variable, Text, auszuführende Funktion
     erstelleKnopf(knoepfe, "Demo-Modus starten", starteDemo); // erstellt Button, zugewiesene Variable, Text, auszuführende Funktion
 
@@ -201,32 +201,28 @@
     return regler; // return gibt den erstellten Schieberegler als Ergebnis der Funktion zurück (z.B. an Variable wolkenRegler)
   }
 
-  async function ladeAudioQuellen() {
+  async function aktualisiereAudioQuellen() { // ermittelt verfügbare Audioeingänge
     try {
-      // Berechtigung anfordern, damit Gerätenamen sichtbar werden
-      let stream = await navigator.mediaDevices.getUserMedia({audio: true});
-      stream.getTracks().forEach(track => track.stop());
       let geraete = await navigator.mediaDevices.enumerateDevices();
-      let vorher = audioQuelle.value();
-      audioQuelle.elt.options.length = 0;
-      audioQuelle.option("Standard-Audioeingang", "standard");
-      let eingaenge = geraete.filter(geraet => geraet.kind === "audioinput");
-      eingaenge.forEach((geraet, i) => {
-        if (geraet.deviceId !== "default") {
-          audioQuelle.option(geraet.label || "Audioeingang " + (i + 1), geraet.deviceId);
+      let auswahl = audioAuswahl.value();
+      audioAuswahl.elt.options.length = 0;
+      audioAuswahl.option("Audioeingang auswählen", "");
+      audioAuswahl.option("Standard-Audioeingang", "standard");
+      let nummer = 0;
+      for (let geraet of geraete) {
+        if (geraet.kind === "audioinput" && geraet.deviceId && geraet.deviceId !== "default") {
+          nummer++;
+          audioAuswahl.option(geraet.label || "Audioeingang " + nummer, geraet.deviceId);
         }
-      });
-      if (eingaenge.some(geraet => geraet.deviceId === vorher)) {
-        audioQuelle.selected(vorher);
       }
-    } catch (fehler) {
-      statusText.html("Fehler: Audioeingänge konnten nicht geladen werden.");
-      console.error(fehler);
-    }
+      audioAuswahl.selected(auswahl);
+      if (audioAuswahl.elt.selectedIndex === -1) audioAuswahl.selected("");
+    } catch (fehler) {console.error(fehler);}
   }
 
-  async function starteAudio() { // Funtion starteAudio (async, damit await verwendet werden kann)
+  async function starteAudio(quelle) { // Funtion starteAudio (async, damit await verwendet werden kann)
     stoppeAlles(); // ruft Funktion stoppeAlles() auf
+    audioAuswahl.selected(quelle);
     statusText.html("Status: Audio wird gestartet..."); // ändert den Inhalt des HTML-Elements statusText (zuvor erstelltes <p>-Element) zu dem neuen Text
 
     let neuesAudio = new p5.AudioIn(); // new erstellt neues Objekt p5.AudioIn(), ermöglicht Zugriff auf Audioeingang (Objekt), wird in neu erstellter Variable neuesAudio gespeichert
@@ -237,12 +233,10 @@
 
       if (audio !== neuesAudio) {return;} // Wenn Variable audio ungleich mit Variable neuesAudio ist -> Fuktion frühzeitig beenden (für den Fall, dass Benutzer während des Startvorgangs schon auf Stoppen oder Demo-Modus geklickt haben)
 
-      // Gewählten Audioeingang anhand seiner Geräte-ID auswählen
-      let quelle = audioQuelle.value();
       if (quelle !== "standard") {
-        let geraete = await neuesAudio.getSources();
+        let quellen = await neuesAudio.getSources();
         if (audio !== neuesAudio) {return;}
-        let index = geraete.findIndex(geraet => geraet.deviceId === quelle);
+        let index = quellen.findIndex(geraet => geraet.deviceId === quelle);
         if (index === -1) {throw new Error("Audioeingang nicht verfügbar");}
         neuesAudio.setSource(index);
       }
@@ -256,6 +250,7 @@
         fft.setInput(audio); // Methode .setInput() legt fest, welches Audiosignal (audio) analysiert wird 
 
         modus = "audio"; // der Variable modus wird der Text audio zugewiesen
+        aktualisiereAudioQuellen(); // aktualisiert Gerätenamen nach der Zugriffsfreigabe
         statusText.html("Status: Audio aktiv – Synthesizer spielen");}, audioFehler);} // Aktualisiert HTML-Element mit Statusanzeige
     catch (fehler) {audioFehler(fehler);} // catch fängt aufgetretenen Fehler ab, stellt ihn unter dem Namen fehler zur Verfügung, Funktion audioFehler() wird aufgerufen
 
@@ -270,6 +265,8 @@
   function stoppeAlles() { // Funktion stoppeAlles beendet Audio- und Demo-Modus
     if (audio) audio.stop(); // Wenn in Variable audio ein Audioeingangsobjekt vorhanden ist, Audioeingang wird gestoppt
 
+    if (audioAuswahl) audioAuswahl.selected("");
+
     audio = undefined; // Variable audio verweist nicht mehr auf Variable neuesAudio (zurückgesetzt)
     fft = undefined; // fft wird auch zurückgesetzt 
     modus = "aus"; // modus wird neuer Text zugewiesen
@@ -279,7 +276,7 @@
 
   function starteDemo() { // Funktion starteDemo
     stoppeAlles(); // führt Funktion stoppeAlles aus
-    demoZeit = 0; // Variable demoZeit (Zähler) wird auf 0 gesetzt
+    demoZeit = 0; // Zähler für die Durchläufe von draw() im Demo-Modus, beginnt bei 0
     modus = "demo"; // modus wird neuer Text zugewiesen
 
     statusText.html("Status: Demo-Modus aktiv (ohne Audiosignal)"); // ändert Textinhalt des HTML-Elements für die Statusanzeige
@@ -292,9 +289,9 @@
     if (modus === "demo") { // Wenn modus auf demo steht 
       let phase = (demoZeit / 35 + nummer * 0.85) % 6; // dann wird Variable phase erstellt: demoZeit (Zähler) / 35 (Verlangsamt Anstieg des Wertes) + nummer * 0.85 (für zeitliche Verschiebung), % 6 berechnet den Rest einer Division durch 6 und sorgt für eine regelmäßige Wiederholung
       if (phase < 2.5) { // Wenn Variable phase kleiner als 2.5
-      	return 190;}} // dann wird künstlicher Energiewert 190 zurückgegeben
-	  else {
-    	return 0;} // Sonst (wenn weder Audio-Modus (mit vorhandenem FFT-Objekt) noch Demo-Modus aktiv ist -> Energiewert 0 wird zurückgegeben
+        return 190;}} // dann wird künstlicher Energiewert 190 zurückgegeben
+      else {
+        return 0;} // Sonst (wenn weder Audio-Modus (mit vorhandenem FFT-Objekt) noch Demo-Modus aktiv ist -> Energiewert 0 wird zurückgegeben
   }
 
   function zeichneBaeume(hinten) { // Funktion zeichneBaume (Unterscheidung in Bäume hinten und vorne) -> Funktion erwartet Bäume hinten (true)
@@ -320,11 +317,11 @@
       fft.analyze();} // dann wird die Methode .analyze ausgeführt (Frequenzanalyse des aktuellen Audiosignals)
 
     if (modus === "demo") { // Wenn der modus demo ist 
-      demoZeit = demoZeit + 1; // dann wird die Variable demozeit bei jedem Durchlauf um 1 erhöht
-      lautstaerke = (sin(demoZeit * 0.06) + 1) * 0.07;} // dann wird ein künstlicher, sich regelmäßig verändernder Lautstärkewert erzeugt (sin: regelmäßige Schwingung -1 +1, demoZeit: fortlaufender Zähler, 0.06 bestimmt die Geschwindigkeit der Lautstärkeveränderung, +1 verschiebt den Wertebereich auf 0 bis 2 (verhindert negative Werte), * 0.07 verkleinert den Wertebereich auf 0 bis 0,14)
+      demoZeit = demoZeit + 1; // dann wird die Variable demozeit um 1 erhöht
+      lautstaerke = (sin(demoZeit * 0.06) + 1) * 0.07;} // dann wird ein künstlicher, sich regelmäßig verändernder Lautstärkewert erzeugt (sin: regelmäßige Schwingung -1 +1, demoZeit: fortlaufender Zähler, 0.06 bestimmt die Geschwindigkeit der Lautstärkeveränderung, +1 verschiebt den Wertebereich auf 0 bis 2, * 0.07 verkleinert den Wertebereich auf 0 bis 0,14)
 
     let empfindlichkeit = map(wolkenSchwelle.value(), 1, 100, 0.3, 0.03); // Funktion map() überträgt einen Wert aus einem Wertebereich in einen anderen Wertebereich, hier: aktuelle Reglerwert zwischen 1 und 100 wird hier in einen Wert zwischen 0,3 und 0,03 -> je höher der Reglerwert, deto kleiner der neu berechnete Wert empfindlichkeit -> Ergebnis wird in neu erstelletr Variable empfindlichkeit gespeichert 
-    let wetterStaerke = constrain(lautstaerke / empfindlichkeit, 0, 1); // Lautstärke durch EMpfindlichkeit teilen, constrain() begrenzt Ergebnis auf einen Wertebereich zwischen 0 und 1 -> Ergenbis wird in neu erstellter Variable wetterStaerke gesperichert (je kleiner der Wert der Variable empfindlichkeit ist, desto größer wird bei gleicher Lautstärke die berechnete Wetterstärke)
+    let wetterStaerke = constrain(lautstaerke / empfindlichkeit, 0, 1); // Lautstärke durch EMpfindlichkeit teilen, constrain() begrenzt Ergebnis auf einen Wertebereich zwischen 0 und 1 -> Ergenbis wird in neu erstellter Variable wetterStaerke gespeichert (je kleiner der Wert der Variable empfindlichkeit ist, desto größer wird bei gleicher Lautstärke die berechnete Wetterstärke)
 
     image(sonnenBild, 50, 30, 120, 120); // zeichnet das zuvor geladene Bild der Sonne (x-Position, y-Position, Breite, Höhe)
 
@@ -347,7 +344,7 @@
 
     let regenAnzahl = floor(wetterStaerke * regentropfen.length); // Wetterstärke wird mit der Anzahl der vorhandenen Regentropfenobjekte (30) multipliziert, floor() rundet das Ergebnis auf die nächstkleinere ganze Zahl ab (bei höherer Wetterstärke eine größere Anzahl an Regentropfen) -> Ergbenis wird in neu erstellter Variable regenAnzahl gespeichert
 
-    for (let i = 0; i < regenAnzahl; i = i + 1) { // For-Schleife: Index startet bei 0, Schleife läuft solange i kleienr als regenAnzahl ist (aktueller Wert, bis zu 30), je Durchlauf um 1 erhöht
+    for (let i = 0; i < regenAnzahl; i = i + 1) { // For-Schleife: Index startet bei 0, Schleife läuft solange i kleiner als regenAnzahl ist (aktueller Wert, bis zu 30), je Druchlauf um 1 erhöht
       regentropfen[i].bewegen(); // dann wird die Methode bewegen aufgerufen
       regentropfen[i].anzeigen();} // dann wird die Methode anzeigen aufgerufen
 

@@ -31,7 +31,7 @@ main {
 }
 
 /* Aussehen der Buttons */
-button {
+button, select {
   padding: 9px 13px;
   border: 1px solid #66889a;
   border-radius: 6px;
