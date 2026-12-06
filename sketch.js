@@ -155,13 +155,20 @@
     audioAuswahl = createSelect(); // erstellt Dropdown-Menü
     audioAuswahl.parent(knoepfe);
     audioAuswahl.option("Audioeingang auswählen", "");
-    audioAuswahl.option("Standard-Audioeingang", "standard");
-    audioAuswahl.changed(function() {
+    erstelleKnopf(knoepfe, "Audio starten", function() {
       let quelle = audioAuswahl.value();
-      if (quelle === "") {stoppeAlles();}
-      else {starteAudio(quelle);}
+      if (!quelle) {
+        statusText.html("Status: Bitte einen Audioeingang auswählen.");
+        return;
+      }
+      starteAudio(quelle);
     });
-    aktualisiereAudioQuellen();
+    aktualisiereAudioQuellen(true);
+    if (navigator.mediaDevices) {
+      navigator.mediaDevices.addEventListener("devicechange", function() {
+        aktualisiereAudioQuellen();
+      });
+    }
     erstelleKnopf(knoepfe, "Audio / Demo stoppen", stoppeAlles); // erstellt Button, zugewiesene Variable, Text, auszuführende Funktion
     erstelleKnopf(knoepfe, "Demo-Modus starten", starteDemo); // erstellt Button, zugewiesene Variable, Text, auszuführende Funktion
 
@@ -201,8 +208,13 @@
     return regler; // return gibt den erstellten Schieberegler als Ergebnis der Funktion zurück (z.B. an Variable wolkenRegler)
   }
 
-  async function aktualisiereAudioQuellen() { // ermittelt verfügbare Audioeingänge
+  async function aktualisiereAudioQuellen(berechtigung = false) { // ermittelt verfügbare Audioeingänge
     try {
+      // Holt bei Bedarf die Berechtigung, damit alle Gerätenamen sichtbar werden.
+      if (berechtigung) {
+        let stream = await navigator.mediaDevices.getUserMedia({audio: true});
+        stream.getTracks().forEach(track => track.stop());
+      }
       let geraete = await navigator.mediaDevices.enumerateDevices();
       let auswahl = audioAuswahl.value();
       audioAuswahl.elt.options.length = 0;
@@ -217,7 +229,12 @@
       }
       audioAuswahl.selected(auswahl);
       if (audioAuswahl.elt.selectedIndex === -1) audioAuswahl.selected("");
-    } catch (fehler) {console.error(fehler);}
+    } catch (fehler) {
+      console.error(fehler);
+      if (berechtigung) {
+        statusText.html("Status: Bitte Mikrofonzugriff erlauben und Seite neu laden.");
+      }
+    }
   }
 
   async function starteAudio(quelle) { // Funtion starteAudio (async, damit await verwendet werden kann)
