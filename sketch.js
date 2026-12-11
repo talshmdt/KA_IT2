@@ -16,23 +16,23 @@
 
   function preload() { // wird automatisch vor setup() ausgeführt
     // lädt die Bilder und speichert sie in den Variablen
-    wolkenBild = loadImage("wolke.svg");
-    sonnenBild = loadImage("sonne.svg");
-    bergeBild = loadImage("1berge.svg");
-    huegelBild = loadImage("1huegel.svg");
-    wasserBild = loadImage("1wasser.svg");
-    wiesenBild = loadImage("1wiesen.svg");
-    vordergrundBild = loadImage("vordergrund_ohne_baeume.svg");
-    einzelBaumBild = loadImage("baum_einzeln.svg");
+    wolkenBild = loadImage("SVG/wolke.svg");
+    sonnenBild = loadImage("SVG/sonne.svg");
+    bergeBild = loadImage("SVG/1berge.svg");
+    huegelBild = loadImage("SVG/1huegel.svg");
+    wasserBild = loadImage("SVG/1wasser.svg");
+    wiesenBild = loadImage("SVG/1wiesen.svg");
+    vordergrundBild = loadImage("SVG/vordergrund_ohne_baeume.svg");
+    einzelBaumBild = loadImage("SVG/baum_einzeln.svg");
 
     baeume = [ // neue Objekte werden im Array gespeichert
       // neues Objekt "Baum"("Bilddatei"), für die Ebenen: Vordergrund (false) / Hintergrund (true), x-Position, y-Position, untere Frequenzgrenze (in Hz), obere Frequenzgrenze (in Hz), Bewegeungsgeschwindigkeit 
-      new Baum("baum_hinten_1.svg", true, 39, 235, 60, 180, 0.35),
-      new Baum("baum_hinten_2.svg", true, 735, 220, 180, 350, 0.29),
-      new Baum("baum_vorne_1.svg", false, 639, 330, 350, 700, 0.23),
-      new Baum("baum_vorne_2.svg", false, 660, 495, 700, 1300, 0.17),
-      new Baum("baum_vorne_3.svg", false, 119, 265, 1300, 2600, 0.12),
-      new Baum("baum_vorne_4.svg", false, 125, 495, 2600, 5000, 0.08)];
+      new Baum("SVG/baum_hinten_1.svg", true, 39, 235, 60, 180, 0.35),
+      new Baum("SVG/baum_hinten_2.svg", true, 735, 220, 180, 350, 0.29),
+      new Baum("SVG/baum_vorne_1.svg", false, 639, 330, 350, 700, 0.23),
+      new Baum("SVG/baum_vorne_2.svg", false, 660, 495, 700, 1300, 0.17),
+      new Baum("SVG/baum_vorne_3.svg", false, 119, 265, 1300, 2600, 0.12),
+      new Baum("SVG/baum_vorne_4.svg", false, 125, 495, 2600, 5000, 0.08)];
 
     hintergrundBaeume = [ // neue Objekte werden im Array gespeichert 
       // neues Objekt "Baum" (Variable, in der die Bilddatei gespeichert ist), für die Ebenen: Hintergrund (true), x-Position, y-Position, untere Frequenzgrenze (in Hz), obere Frequenzgrenze (in Hz), Bewegeungsgeschwindigkeit, true = einzeln (einzelner Baum)
@@ -71,7 +71,7 @@
     if (einzeln) { // Wenn einzeln = true (Einzelbaum)...
         this.bild = bild;} // ...wird das bereits geladene Bild in der Eigenschaft .bild gespeichert
     else { // Sonst (einzeln = false, also Baumgruppe)...
-        this.bild = loadImage(bild);} // ...lädt die Bilddatei und speichert sie in der Eigenschaft.bild
+        this.bild = loadImage("SVG/" + bild);} // ...lädt die Bilddatei und speichert sie in der Eigenschaft.bild
 
     this.hinten = hinten; // Speichert die Ebene (true = hinten, false = vorne)
     this.x = x; // Speichert die x-Position
