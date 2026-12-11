@@ -71,7 +71,7 @@
     if (einzeln) { // Wenn einzeln = true (Einzelbaum)...
         this.bild = bild;} // ...wird das bereits geladene Bild in der Eigenschaft .bild gespeichert
     else { // Sonst (einzeln = false, also Baumgruppe)...
-        this.bild = loadImage("SVG/" + bild);} // ...lädt die Bilddatei und speichert sie in der Eigenschaft.bild
+        this.bild = loadImage(bild);} // ...lädt die Bilddatei und speichert sie in der Eigenschaft.bild
 
     this.hinten = hinten; // Speichert die Ebene (true = hinten, false = vorne)
     this.x = x; // Speichert die x-Position
