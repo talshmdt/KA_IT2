@@ -265,7 +265,8 @@
 
         fft = new p5.FFT(0.8, 1024); // erstellt Objekt p5.FFT (für Frequenzanalyse): 0,8 -> Glättungsfaktor, 1024 -> Anzahl der Frequenzbereiche, speichert es in Variable fft
         fft.setInput(audio); // Methode .setInput() legt fest, welches Audiosignal (audio) analysiert wird 
-
+		audio.connect();
+		  
         modus = "audio"; // der Variable modus wird der Text audio zugewiesen
         aktualisiereAudioQuellen(); // aktualisiert Gerätenamen nach der Zugriffsfreigabe
         statusText.html("Status: Audio aktiv – Synthesizer spielen");}, audioFehler);} // Aktualisiert HTML-Element mit Statusanzeige
@@ -280,7 +281,9 @@
   }
 
   function stoppeAlles() { // Funktion stoppeAlles beendet Audio- und Demo-Modus
-    if (audio) audio.stop(); // Wenn in Variable audio ein Audioeingangsobjekt vorhanden ist, Audioeingang wird gestoppt
+    if (audio) {
+    audio.disconnect(); // Trennt die hörbare Audioausgabe
+    audio.stop();}       // Stoppt den Audioeingang
 
     if (audioAuswahl) audioAuswahl.selected("");
 
