@@ -48,10 +48,10 @@
 
   class Wolke { // Klasse (Bauplan) für die Wolken
 
-    constructor(x, y) { // Llegt Eigenschaften fest: Position (x, y), automatisch ausgeführt wenn man neue Wolke (mit new Wolke) erstellt 
+    constructor(x, y) { // Legt Eigenschaften fest: Position (x, y), automatisch ausgeführt wenn man neue Wolke (mit new Wolke) erstellt 
       this.x = x; // speichert übergebenen x- Wert in der Eigenschaft .x des jeweiligen Wolkenobjekts (this)
       this.y = y; // speichert übergebenen y- Wert in der Eigenschaft .y des jeweiligen Wolkenobjekts (this)
-      this.geschwindigkeit = random(0.25, 3);} // // speichert zufällige Geschwindigkeit zwischen 0,25-3 in der Eigenschaft .geschwindigkeit des jeweiligen Wolkenobjekts (this)
+      this.geschwindigkeit = random(0.25, 3);} // // speichert zufällige Geschwindigkeit zwischen 0,25-3 in der Eigenschaft .geschwindigkeit des jeweiligen Wolkenobjekts (this) - Geschwindigkeit kann im Constructor selbst festgelegt werden, daher am Anfang nur (x, y) die von außen übergeben werden müssen
 
     bewegen() { // Methode zum Bewegen der Wolke
       this.x = this.x + this.geschwindigkeit; // addiert die Geschwindigkeit zur bisherigen x-Position, speichert den neuen x- Wert in der Eigenschaft .x des jeweiligen Wolkenobjekts (this)
@@ -62,12 +62,12 @@
         this.geschwindigkeit = random(0.25, 3);}} // ...dann bekommt das Wolkenobjekt eine neue zufällige Geschwindigkeit zwischen 0.25-3
 
     anzeigen() { // Methode, die die Wolken auf die Zeichenfläche auf auktueller Position zeichnet
-      image(wolkenBild, this.x, this.y, 100, 60);} // Bilddatei, x-Position, y-Position, Breite der Wolke (in px), Höhe der Wolke (in px)
+      image(wolkenBild, this.x, this.y, 100, 60);} // image zeichnet zuvor geladene Bilddatei - Bilddatei, x-Position, y-Position, Breite der Wolke (in px), Höhe der Wolke (in px)
   }
 
   class Baum { // Klasse (Bauplan) für die Bäume
     // Legt EIngeschaften fest, automatisch ausgeführt wenn man neuen Baum (mit new Baum) erstellt 
-    constructor(bild, hinten, x, y, tief, hoch, tempo, einzeln = false) { // (Bilddatei, hinten = true (hintere Ebene) x, y, untere Frequenzgrenze (in Hz)), obere Frequenzgrenze (in Hz), Bewegungsgeschwindigkeit, einzeln = false (keine einzelnen Bäume)
+    constructor(bild, hinten, x, y, tief, hoch, tempo, einzeln = false) { // (Bilddatei, hinten = true (hintere Ebene) x, y, untere Frequenzgrenze (in Hz)), obere Frequenzgrenze (in Hz), Bewegungsgeschwindigkeit, einzeln = false (keine einzelnen Bäume) - Default-Parameter: wenn kein 8chter Wert übergeben wird, wird der Wert false verwendet
     if (einzeln) { // Wenn einzeln = true (Einzelbaum)...
         this.bild = bild;} // ...wird das bereits geladene Bild in der Eigenschaft .bild gespeichert
     else { // Sonst (einzeln = false, also Baumgruppe)...
@@ -87,7 +87,7 @@
       let zielWinkel = 0; // erstellt Variable, Startwert 0 = Baum steht gerade (Winkel, den der Baum erreichen soll)
 
       if (energie > baumSchwelle.value()) { // Wenn Energie (Signalstärke im Frequenzbereich) größer als aktueller Wert des Reglers ist...
-        zielWinkel = sin(frameCount * this.tempo) * 0.05;} // ...wackelt der Baum, frameCount = fortlaufender Zähler, this.tempo = Geschwindigkeit der Schwingung, sin() = Sinuslurve erzeugt die Schwingung (-+, hin, her), 0.035 = maximale Neigung von ungefähr 3 Grad
+        zielWinkel = sin(frameCount * this.tempo) * 0.05;} // ...wackelt der Baum, frameCount = fortlaufender Zähler, this.tempo = Geschwindigkeit der Schwingung, sin() = Sinuslurve erzeugt die Schwingung (abwechselnd -+, hin, her), 0.035 = maximale Neigung von ungefähr 3 Grad
 
       this.winkel = lerp(this.winkel, zielWinkel, 0.2);} // Berechnet einen weichen ( durch lerp) Übergang vom aktuellen Winkel zum Zielwinkel, 0,2 = 20 % Annäherung pro Aufruf
 
@@ -97,7 +97,7 @@
       rotate(this.winkel); // Baum dreht sich um den neuen Ursprung, mit vorher berechnetem Winkel
 
       if (this.einzeln) { // Wenn einzeln = true (Einzelbaum)...
-        image(this.bild, -35, -75, 70, 75);} // ...dann wird der Baum gezeichnet (Bilddatei, 35 Pixel links vom verschobenen Ursprung, 75px oberhalb des verschobenen Ursprungs, Bildbreite 70px, Bildhöhe 75px-> untere Bildmitte liegt auf dem verschobenen Urprung
+        image(this.bild, -35, -75, 70, 75);} // ...dann wird der Baum gezeichnet (Bilddatei, 35 Pixel links vom verschobenen Ursprung, 75px oberhalb des verschobenen Ursprungs (untere Mitte), Bildbreite 70px, Bildhöhe 75px-> untere Bildmitte liegt auf dem verschobenen Urprung (feste Parameter Vorgabe von image)
       else {
         image(this.bild, -this.x, -this.y, 750, 500);} // Sonst: werden die Baumgruppen gezeichnet (Ursprung geht wieder zu den alten Werten), Bildbreite 750px, Bildhöhe 500px
 
@@ -148,27 +148,24 @@
     for (let i = 0; i < 30; i = i + 1) { // For-Schleife: Zähler beginnt bei 0, Schleife läuft solange i kleiner als 30 ist, nach jedem Durchlauf wird i um 1 erhöht
       regentropfen.push(new Regentropfen());} // erstellt neues Tropfennobjekt und fügt es dem Array regentropfen hinzu (push)
 
-    let knoepfe = createDiv(); // Erstellt neue Variable knoefe und HTML-Element div (Container)
+    let knoepfe = createDiv(); // Erstellt neue Variable knoepfe und speichert darin das HTML-Element div (Container)
     knoepfe.class("knopfreihe"); // die Variable knoepfe wird der CSS-Klasse knopfreihe zugewiesen
     knoepfe.parent("steuerung"); // legt die Stelle fest, wo der Inhalt der Variable knoepfe eingefügt wird (HTML-Code: ID steuerung)
 
-    audioAuswahl = createSelect(); // erstellt Dropdown-Menü
-    audioAuswahl.parent(knoepfe);
-    audioAuswahl.option("Audioeingang auswählen", "");
-    erstelleKnopf(knoepfe, "Audio starten", function() {
-      let quelle = audioAuswahl.value();
-      if (!quelle) {
-        statusText.html("Status: Bitte einen Audioeingang auswählen.");
-        return;
-      }
-      starteAudio(quelle);
-    });
-    aktualisiereAudioQuellen(true);
-    if (navigator.mediaDevices) {
-      navigator.mediaDevices.addEventListener("devicechange", function() {
-        aktualisiereAudioQuellen();
-      });
-    }
+    audioAuswahl = createSelect(); // erstellt Dropdown-Menü und speichert es in der Variable audioAuswahl
+    audioAuswahl.parent(knoepfe); // ordnet die Variable audioAuswahl (Dropdown-Menü) der Variable knoepfe zu (zum div-Element) 
+    audioAuswahl.option("Audioeingang auswählen", ""); // fügt dem Dropdown-Menü eine Auswahl hinzu ("Beschriftung", "" = leerer Wert)
+    erstelleKnopf(knoepfe, "Audio starten", function() { // Funktion erstelleKnopf mit drei Elementen (knoepfe (div) Beschriftung, Funktion)
+												let quelle = audioAuswahl.value(); // .value liest den internen Wert der ausgewählten Option und speichert ihn in der Variable quelle
+												if (!quelle) { // Überprüfen, ob eine Quelle ausgewählt wurde (! = Verneinung)
+													statusText.html("Status: Bitte einen Audioeingang auswählen."); // aktualisiert den Statustext
+													return; } // beendet die Funktion
+   												starteAudio(quelle);}); // wenn Audiogerät ausgewählt wurde, wird Funktion starteAudio aufgerufen (Übergabe des Argumentens quelle)
+    aktualisiereAudioQuellen(true); // ruft Funktion aktualisiereAudioQuellen auf (true bezieht sich auf Parameter berechtigung)
+    if (navigator.mediaDevices) { // navigator ist ein Objekt, das vom Browser bereitgestellt wird, mediaDevices vorgegebene Eigenschaft des Objekts (prüft ob Schnittstelle im Browser verfügbar ist)
+		navigator.mediaDevices.addEventListener("devicechange", function() { // Reaktion auf verfügbare Mediengeräte
+        															aktualisiereAudioQuellen();});} // ruft diese Funktion auf
+	  
     erstelleKnopf(knoepfe, "Audio / Demo stoppen", stoppeAlles); // erstellt Button, zugewiesene Variable, Text, auszuführende Funktion
     erstelleKnopf(knoepfe, "Demo-Modus starten", starteDemo); // erstellt Button, zugewiesene Variable, Text, auszuführende Funktion
 
